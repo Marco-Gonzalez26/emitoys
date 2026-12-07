@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Image uploads go through Server Actions; Vercel caps requests at 4.5 MB
+    serverActions: { bodySizeLimit: '4mb' }
+  },
   compiler: {
     styledComponents: true
   },

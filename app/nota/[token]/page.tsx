@@ -54,6 +54,14 @@ export default async function ReceiptPage({
             <span>Total</span>
             <span>{money(receipt.total)}</span>
           </div>
+          <div className='flex justify-between text-(--text-secondary)'>
+            <span>Abonado</span>
+            <span>{money(receipt.abonado)}</span>
+          </div>
+          <div className='flex justify-between font-semibold'>
+            <span>Pendiente</span>
+            <span>{money(receipt.total - receipt.abonado)}</span>
+          </div>
           <p className='m-0 text-xs text-(--text-secondary)'>
             Comprobante interno. Documento sin validez tributaria.
           </p>

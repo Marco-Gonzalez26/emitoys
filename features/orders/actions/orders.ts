@@ -6,13 +6,22 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/shared/lib/supabase/server'
 import { verifyAdmin } from '@/shared/lib/auth'
+import { uploadToCloudinary } from '@/shared/lib/cloudinary'
 import { COUNTED_STATUSES } from '@/shared/lib/tiers'
 import type { Order, OrderStatus } from '@/shared/types'
 import { ORDER_STATUSES } from '../status'
 
 const DETAIL = '*, items:orden_items(*), historial:orden_historial(estado, created_at)'
 
+const paymentSchema = z.object({
+  vendedor: z.string(),
+  modalidad: z.enum(['inmediata', 'preventa']),
+  metodo_pago: z.string(),
+  abonado: z.coerce.number().min(0, 'El abono no puede ser negativo.')
+})
+
 const newOrderSchema = z.object({
+  pago: paymentSchema,
   nombre: z.string().trim().min(1, 'Escribe el nombre del comprador.'),
   correo: z.union([z.literal(''), z.email('El correo no es válido.')]),
   telefono: z.string(),
@@ -167,6 +176,50 @@ export async function getKnownCustomers(): Promise<KnownCustomer[]> {
   }))
 }
 
+async function writePayment(
+  supabase: Awaited<ReturnType<typeof getSupabase>>,
+  orderId: string,
+  payment: z.output<typeof paymentSchema>,
+  proofUrl: string | null
+) {
+  const { error } = await supabase.rpc('guardar_pago', {
+    p_orden: orderId,
+    p_vendedor: payment.vendedor,
+    p_modalidad: payment.modalidad,
+    p_metodo: payment.metodo_pago,
+    p_abonado: payment.abonado,
+    p_comprobante: proofUrl
+  })
+  return error ? { error: toMessage(error) } : {}
+}
+
+export async function savePayment(orderId: string, form: FormData) {
+  const supabase = await getSupabase()
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
+
+  const parsed = paymentSchema.safeParse(JSON.parse(String(form.get('pago'))))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+
+  let proofUrl: string | null = null
+  const file = form.get('comprobante')
+  if (file instanceof File && file.size > 0) {
+    if (!file.type.startsWith('image/')) {
+      return { error: 'El comprobante debe ser una imagen.' }
+    }
+    try {
+      const buffer = Buffer.from(await file.arrayBuffer())
+      proofUrl = (await uploadToCloudinary(buffer, 'emitoys/comprobantes')).secure_url
+    } catch (err) {
+      console.error('Cloudinary upload error:', err)
+      return { error: 'No se pudo subir el comprobante.' }
+    }
+  }
+
+  const result = await writePayment(supabase, orderId, parsed.data, proofUrl)
+  if (!result.error) revalidatePath('/admin/dashboard', 'layout')
+  return result
+}
+
 export async function createOrder(input: NewOrderInput) {
   const supabase = await getSupabase()
   if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
@@ -174,6 +227,14 @@ export async function createOrder(input: NewOrderInput) {
   const parsed = newOrderSchema.safeParse(input)
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   const order = parsed.data
+
+  // Checked here so the order is never created with a payment that will be rejected.
+  const total =
+    order.items.reduce((sum, i) => sum + i.cantidad * i.precio_unidad, 0) +
+    order.costoEnvio
+  if (order.pago.abonado > total + 0.001) {
+    return { error: 'El abono no puede superar el total.' }
+  }
 
   const { data, error } = await supabase.rpc('crear_orden', {
     p_nombre: order.nombre,
@@ -185,6 +246,10 @@ export async function createOrder(input: NewOrderInput) {
   })
 
   if (error) return { error: toMessage(error) }
+
+  // The order already exists: a failure here can be fixed on the order page.
+  const payment = await writePayment(supabase, data, order.pago, null)
+  if (payment.error) console.error('Order saved without payment:', payment.error)
 
   revalidatePath('/admin/dashboard', 'layout')
   redirect(`/admin/dashboard/ordenes/${data}`)

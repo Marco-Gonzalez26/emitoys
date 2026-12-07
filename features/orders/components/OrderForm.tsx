@@ -12,7 +12,8 @@ import {
 import { money } from '../status'
 import { ProductPicker } from './ProductPicker'
 import { tierFor } from '@/shared/lib/tiers'
-import type { Tier } from '@/shared/types'
+import type { Payment, Tier } from '@/shared/types'
+import { PaymentFields } from './PaymentFields'
 
 const sectionTitle =
   'mb-3 text-xs font-semibold uppercase tracking-widest text-(--text-secondary)'
@@ -40,12 +41,20 @@ const same = (a: string | null, b: string) =>
 export function OrderForm({
   products,
   customers,
-  tiers
+  tiers,
+  seller
 }: {
   products: ProductOption[]
   customers: KnownCustomer[]
   tiers: Tier[]
+  seller: string
 }) {
+  const [payment, setPayment] = useState<Payment>({
+    vendedor: seller,
+    modalidad: 'inmediata',
+    metodo_pago: '',
+    abonado: '0'
+  })
   const [buyer, setBuyer] = useState<Buyer>({ nombre: '', correo: '', telefono: '' })
   // Fields we filled ourselves, so they can be replaced or cleared later.
   const [autofilled, setAutofilled] = useState<(keyof Buyer)[]>([])
@@ -109,6 +118,7 @@ export function OrderForm({
       correo: buyer.correo.trim(),
       costoEnvio: Number(shipping),
       notas: notes,
+      pago: payment,
       items: lines.map((l) => ({
         producto_id: l.producto_id,
         cantidad: Number(l.cantidad),
@@ -250,6 +260,11 @@ export function OrderForm({
           className='nerv-btn nerv-btn--sm self-start'>
           Agregar producto
         </button>
+      </fieldset>
+
+      <fieldset className='m-0 border-0 p-0'>
+        <legend className={sectionTitle}>Pago</legend>
+        <PaymentFields value={payment} onChange={setPayment} />
       </fieldset>
 
       <fieldset className='m-0 flex flex-col gap-4 border-0 p-0'>
