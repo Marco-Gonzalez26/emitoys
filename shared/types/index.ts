@@ -97,7 +97,13 @@ export type OrderStatus =
 
 export type Order = {
   id: string
-  cliente_id: string
+  cliente_id: string | null
+  numero: number
+  comprador_nombre: string | null
+  comprador_correo: string | null
+  comprador_telefono: string | null
+  token_publico: string
+  historial?: OrderEvent[]
   carrito_id: string | null
   direccion_envio_id: string | null
   direccion_envio?: ShippingAddress
@@ -108,6 +114,11 @@ export type Order = {
   notas: string | null
   created_at: string
   items?: OrderItem[]
+}
+
+export type OrderEvent = {
+  estado: OrderStatus
+  created_at: string
 }
 
 export type OrderItem = {
