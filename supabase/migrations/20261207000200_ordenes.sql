@@ -17,6 +17,8 @@ create table public.orden_historial (
 );
 
 alter table public.orden_historial enable row level security;
+revoke all on public.orden_historial from anon, authenticated;
+grant select on public.orden_historial to authenticated;
 
 create policy orden_historial_select on public.orden_historial
   for select to authenticated
@@ -26,6 +28,7 @@ create policy orden_historial_select on public.orden_historial
 create or replace function public.cerrar_preventa_si_agotada()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   if new.stock = 0 and new.estado in ('pre_venta', 'disponible') then
