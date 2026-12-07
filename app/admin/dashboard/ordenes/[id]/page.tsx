@@ -1,0 +1,33 @@
+import { notFound } from 'next/navigation'
+import { getOrder } from '@/features/orders/actions/orders'
+import { OrderDetail } from '@/features/orders/components/OrderDetail'
+import { StatusActions } from '@/features/orders/components/StatusActions'
+
+export default async function AdminOrderPage({
+  params
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+  const order = await getOrder(id)
+  if (!order) notFound()
+
+  return (
+    <div className='flex max-w-3xl flex-col gap-6'>
+      <StatusActions orderId={order.id} estado={order.estado} />
+      <OrderDetail order={order} />
+      <div className='text-sm text-(--text-primary)'>
+        <p className='m-0 font-semibold'>{order.comprador_nombre}</p>
+        <p className='m-0 text-(--text-secondary)'>
+          {[order.comprador_correo, order.comprador_telefono]
+            .filter(Boolean)
+            .join(' · ') || 'Sin datos de contacto'}
+        </p>
+        <p className='m-0 text-(--text-secondary)'>
+          {order.cliente_id ? 'Tiene cuenta en la web' : 'Sin cuenta'}
+        </p>
+        {order.notas && <p className='mt-2 mb-0'>{order.notas}</p>}
+      </div>
+    </div>
+  )
+}

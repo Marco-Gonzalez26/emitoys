@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
-import { MenuIcon, ShoppingCart, ArrowRight } from 'lucide-react'
+import { MenuIcon, ShoppingCart, ArrowRight, User } from 'lucide-react'
 import type { Brand } from '@/shared/types'
 import { cn } from '@/shared/lib/utils'
 import { useCartStore } from '@/shared/store/cartStore'
@@ -134,6 +134,9 @@ export const Navbar = ({ brands }: NavbarProps) => {
       </div>
 
       <div className='hidden items-center gap-2 md:flex'>
+        <Link href='/perfil' aria-label='Mi cuenta' className='nerv-btn nerv-btn--icon'>
+          <User className='h-5 w-5' />
+        </Link>
         <span className='relative inline-flex'>
           <button aria-label='Carrito de compras' className='nerv-btn nerv-btn--icon'>
             <ShoppingCart className='h-5 w-5' />
@@ -200,6 +203,9 @@ export const Navbar = ({ brands }: NavbarProps) => {
               </div>
 
               <div className='mt-auto flex items-center justify-between border-t border-(--border) px-6 pt-4'>
+                <Link href='/perfil' onClick={closeMobile} aria-label='Mi cuenta' className='nerv-btn nerv-btn--icon'>
+                  <User className='h-5 w-5' />
+                </Link>
                 <span className='relative inline-flex'>
                   <button aria-label='Carrito de compras' className='nerv-btn nerv-btn--icon'>
                     <ShoppingCart className='h-5 w-5' />
