@@ -116,6 +116,25 @@ export type Order = {
   items?: OrderItem[]
 }
 
+export type Receipt = {
+  numero: number
+  fecha: string
+  estado: OrderStatus
+  comprador: string
+  subtotal: number
+  envio: number
+  total: number
+  notas: string | null
+  items: { nombre: string; cantidad: number; precio: number }[]
+  negocio: {
+    nombre: string
+    identificacion: string
+    direccion: string
+    telefono: string
+    correo: string
+  }
+}
+
 export type OrderEvent = {
   estado: OrderStatus
   created_at: string
@@ -175,5 +194,8 @@ export type ConfigKey =
   | 'facebook'
   | 'comunidad_contenido'
   | 'envios_contenido'
+  | 'negocio_nombre'
+  | 'negocio_identificacion'
+  | 'negocio_direccion'
 
 export type Configuracion = Record<ConfigKey, string>

@@ -36,12 +36,4 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
 export const orderNumber = (numero: number) =>
   `#${String(numero).padStart(6, '0')}`
 
-export const money = (value: number) => `$${Number(value).toFixed(2)}`
-
-export const orderDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-EC', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'America/Guayaquil'
-  })
+export { money, orderDate } from '@/shared/lib/format'

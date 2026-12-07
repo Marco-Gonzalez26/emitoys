@@ -52,6 +52,34 @@ export function ConfigForm({ config }: { config: Configuracion }) {
         </div>
       </section>
 
+      {/* Nota de venta */}
+      <section className='flex flex-col gap-4'>
+        <h2 className='text-base font-bold text-(--text-primary) border-b border-border pb-2'>
+          Nota de venta
+        </h2>
+        <p className='m-0 text-xs text-(--text-secondary)'>
+          Aparecen en el encabezado del comprobante, junto al WhatsApp y el
+          correo de arriba. Son visibles para cualquiera.
+        </p>
+        {(
+          [
+            ['negocio_nombre', 'Nombre del negocio', 'EmiToys'],
+            ['negocio_identificacion', 'RUC o cédula', 'RUC 0000000000001'],
+            ['negocio_direccion', 'Dirección', 'Ciudad, calle principal']
+          ] as const
+        ).map(([key, label, placeholder]) => (
+          <div key={key} className='flex flex-col gap-1.5'>
+            <Label htmlFor={key}>{label}</Label>
+            <Input
+              id={key}
+              placeholder={placeholder}
+              value={form[key] ?? ''}
+              onChange={(e) => handleChange(key, e.target.value)}
+            />
+          </div>
+        ))}
+      </section>
+
       {/* Redes sociales */}
       <section className='flex flex-col gap-4'>
         <h2 className='text-base font-bold text-(--text-primary) border-b border-border pb-2'>
