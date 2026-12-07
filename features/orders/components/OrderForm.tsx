@@ -11,6 +11,8 @@ import {
 } from '../actions/orders'
 import { money } from '../status'
 import { ProductPicker } from './ProductPicker'
+import { tierFor } from '@/shared/lib/tiers'
+import type { Tier } from '@/shared/types'
 
 const sectionTitle =
   'mb-3 text-xs font-semibold uppercase tracking-widest text-(--text-secondary)'
@@ -37,10 +39,12 @@ const same = (a: string | null, b: string) =>
 
 export function OrderForm({
   products,
-  customers
+  customers,
+  tiers
 }: {
   products: ProductOption[]
   customers: KnownCustomer[]
+  tiers: Tier[]
 }) {
   const [buyer, setBuyer] = useState<Buyer>({ nombre: '', correo: '', telefono: '' })
   // Fields we filled ourselves, so they can be replaced or cleared later.
@@ -51,6 +55,8 @@ export function OrderForm({
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const tier = match?.tiene_cuenta ? tierFor(match.ordenes, tiers).current : null
 
   const total =
     lines.reduce((sum, l) => sum + Number(l.cantidad) * Number(l.precio), 0) +
@@ -162,6 +168,12 @@ export function OrderForm({
           <p role='status' className='mt-3 mb-0 text-sm font-semibold text-(--signal-ink)'>
             Cliente encontrado: {match.nombre}
             {match.tiene_cuenta ? ' (tiene cuenta)' : ' (compró antes, sin cuenta)'}.
+          </p>
+        )}
+        {tier && (
+          <p className='mt-1 mb-0 text-sm text-(--text-primary)'>
+            <span className='nerv-tag nerv-tag--alert'>{tier.nombre}</span>{' '}
+            {tier.beneficios}
           </p>
         )}
       </fieldset>

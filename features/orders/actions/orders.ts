@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/shared/lib/supabase/server'
 import { verifyAdmin } from '@/shared/lib/auth'
+import { COUNTED_STATUSES } from '@/shared/lib/tiers'
 import type { Order, OrderStatus } from '@/shared/types'
 import { ORDER_STATUSES } from '../status'
 
@@ -139,6 +140,8 @@ export type KnownCustomer = {
   correo: string | null
   telefono: string | null
   tiene_cuenta: boolean
+  /** Orders that count toward the customer's level */
+  ordenes: number
 }
 
 export async function getKnownCustomers(): Promise<KnownCustomer[]> {
@@ -146,12 +149,22 @@ export async function getKnownCustomers(): Promise<KnownCustomer[]> {
   if (!(await verifyAdmin(supabase))) return []
 
   // Only used to prefill the form: a failure must not block registering a sale.
-  const { data, error } = await supabase.rpc('clientes_para_orden')
+  const [{ data, error }, { data: counted }] = await Promise.all([
+    supabase.rpc('clientes_para_orden'),
+    supabase
+      .from('ordenes')
+      .select('comprador_correo')
+      .in('estado', COUNTED_STATUSES)
+      .not('comprador_correo', 'is', null)
+  ])
   if (error) {
     console.error('Error fetching customers:', error)
     return []
   }
-  return data as KnownCustomer[]
+  return (data as Omit<KnownCustomer, 'ordenes'>[]).map((c) => ({
+    ...c,
+    ordenes: counted?.filter((o) => o.comprador_correo === c.correo).length ?? 0
+  }))
 }
 
 export async function createOrder(input: NewOrderInput) {

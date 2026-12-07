@@ -116,6 +116,13 @@ export type Order = {
   items?: OrderItem[]
 }
 
+export type Tier = {
+  codigo: string
+  nombre: string
+  min_ordenes: number
+  beneficios: string
+}
+
 export type Receipt = {
   numero: number
   fecha: string

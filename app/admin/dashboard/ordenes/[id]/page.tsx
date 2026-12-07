@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation'
+import { countCustomerOrders, getTiers } from '@/features/tiers/actions/tiers'
+import { tierFor } from '@/shared/lib/tiers'
 import { getOrder } from '@/features/orders/actions/orders'
 import { DownloadReceiptButton } from '@/features/receipts/components/DownloadReceiptButton'
 import { ShareReceiptButton } from '@/features/receipts/components/ShareReceiptButton'
@@ -13,6 +15,10 @@ export default async function AdminOrderPage({
   const { id } = await params
   const order = await getOrder(id)
   if (!order) notFound()
+
+  const tier = order.cliente_id
+    ? tierFor(await countCustomerOrders(order.cliente_id), await getTiers()).current
+    : null
 
   return (
     <div className='flex max-w-3xl flex-col gap-6'>
@@ -36,6 +42,12 @@ export default async function AdminOrderPage({
         <p className='m-0 text-(--text-secondary)'>
           {order.cliente_id ? 'Tiene cuenta en la web' : 'Sin cuenta'}
         </p>
+        {tier && (
+          <p className='mt-2 mb-0'>
+            <span className='nerv-tag nerv-tag--alert'>{tier.nombre}</span>{' '}
+            {tier.beneficios}
+          </p>
+        )}
         {order.notas && <p className='mt-2 mb-0'>{order.notas}</p>}
       </div>
     </div>
