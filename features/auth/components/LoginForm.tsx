@@ -1,15 +1,17 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { login } from '../actions/auth'
-import { Input } from '@/shared/components/ui/input'
-import { Label } from '@/shared/components/ui/label'
+import { Field, FormError } from './FormParts'
+import { VerifyCodeForm } from './VerifyCodeForm'
 
 export function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [needsCode, setNeedsCode] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -18,50 +20,46 @@ export function LoginForm() {
 
     const result = await login(email, password)
 
-    if (result?.error) {
-      setError(result.error)
-      setLoading(false)
-    }
+    if (result?.error) setError(result.error)
+    if (result?.needsCode) setNeedsCode(true)
+    if (result) setLoading(false)
   }
+
+  if (needsCode) return <VerifyCodeForm email={email} />
 
   return (
     <form onSubmit={handleSubmit} className='flex flex-col gap-4 w-full max-w-sm'>
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='email'>Email</Label>
-        <Input
-          id='email'
-          type='email'
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          placeholder='admin@emitoys.com'
-        />
-      </div>
-
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='password'>Contraseña</Label>
-        <Input
-          id='password'
-          type='password'
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          placeholder='••••••••'
-        />
-      </div>
-
-      {error && (
-        <p role='alert' className='m-0 border-2 border-(--edge) bg-(--alert) px-4 py-2 text-sm font-semibold text-(--alert-on)'>
-          {error}
-        </p>
-      )}
-
+      <Field
+        label='Correo'
+        type='email'
+        autoComplete='email'
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder='tu@correo.com'
+      />
+      <Field
+        label='Contraseña'
+        type='password'
+        autoComplete='current-password'
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder='••••••••'
+      />
+      <FormError message={error} />
       <button
         type='submit'
         disabled={loading}
         className='nerv-btn nerv-btn--brand nerv-btn--block mt-2'>
         {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
       </button>
+      <div className='flex justify-between gap-4 text-xs font-semibold'>
+        <Link href='/registro' className='text-(--brand-ink)'>
+          Crear cuenta
+        </Link>
+        <Link href='/recuperar' className='text-(--text-secondary)'>
+          Olvidé mi contraseña
+        </Link>
+      </div>
     </form>
   )
 }
