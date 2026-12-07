@@ -1,4 +1,4 @@
--- Indicadores del dashboard. Requiere 20261207230000_niveles.sql.
+-- Indicadores del dashboard. Requiere 20261207211032_niveles.sql.
 begin;
 
 -- Corre con los permisos de quien llama; además exige ser admin.
