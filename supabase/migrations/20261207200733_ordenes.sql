@@ -1,4 +1,4 @@
--- Órdenes registradas por el admin. Requiere 20261207000100_seguridad.sql.
+-- Órdenes registradas por el admin. Requiere 20261207200717_seguridad.sql.
 begin;
 
 alter table public.ordenes
