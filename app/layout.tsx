@@ -78,6 +78,7 @@ export const metadata: Metadata = {
       'max-snippet': -1
     }
   },
+  manifest: '/site.webmanifest',
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',

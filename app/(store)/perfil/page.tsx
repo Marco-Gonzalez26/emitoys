@@ -4,6 +4,7 @@ import { getCurrentUser, logout } from '@/features/auth/actions/auth'
 import { getMyOrders } from '@/features/orders/actions/orders'
 import { OrderStatusTag } from '@/features/orders/components/OrderStatusTag'
 import { money, orderDate, orderNumber } from '@/features/orders/status'
+import { PushToggle } from '@/features/notifications/components/PushToggle'
 import { getTiers } from '@/features/tiers/actions/tiers'
 import { TierCard } from '@/features/tiers/components/TierCard'
 import { COUNTED_STATUSES } from '@/shared/lib/tiers'
@@ -27,6 +28,7 @@ export default async function ProfilePage() {
             </h1>
             <p className='m-0 text-sm text-(--text-secondary)'>{user.email}</p>
           </div>
+          <PushToggle />
           <form action={logout}>
             <button type='submit' className='nerv-btn nerv-btn--sm'>
               Cerrar sesión

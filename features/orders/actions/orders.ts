@@ -3,12 +3,15 @@
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/shared/lib/supabase/server'
 import { verifyAdmin } from '@/shared/lib/auth'
 import { uploadToCloudinary } from '@/shared/lib/cloudinary'
+import { isMailConfigured } from '@/shared/lib/mail'
 import { COUNTED_STATUSES } from '@/shared/lib/tiers'
 import type { Order, OrderStatus } from '@/shared/types'
+import { notifyLevelUp, notifyOrder } from '../lib/notify'
 import { ORDER_STATUSES } from '../status'
 
 const DETAIL = '*, items:orden_items(*), historial:orden_historial(estado, created_at)'
@@ -251,6 +254,9 @@ export async function createOrder(input: NewOrderInput) {
   const payment = await writePayment(supabase, data, order.pago, null)
   if (payment.error) console.error('Order saved without payment:', payment.error)
 
+  // Sent once the response is out, so a slow mail server never holds the form
+  after(() => notifyOrder(supabase, data, 'registrada'))
+
   revalidatePath('/admin/dashboard', 'layout')
   redirect(`/admin/dashboard/ordenes/${data}`)
 }
@@ -266,6 +272,21 @@ export async function changeOrderStatus(id: string, estado: OrderStatus) {
 
   if (error) return { error: toMessage(error) }
 
+  after(async () => {
+    await notifyOrder(supabase, id, estado)
+    // 'confirmada' is the moment an order starts counting toward the level
+    if (estado === 'confirmada') await notifyLevelUp(supabase, id)
+  })
+
   revalidatePath('/admin/dashboard', 'layout')
   return {}
+}
+
+export async function resendReceipt(id: string) {
+  const supabase = await getSupabase()
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
+  if (!isMailConfigured()) return { error: 'Falta configurar el correo (SMTP).' }
+
+  const sent = await notifyOrder(supabase, id, 'registrada')
+  return sent ? {} : { error: 'No se pudo enviar el correo.' }
 }

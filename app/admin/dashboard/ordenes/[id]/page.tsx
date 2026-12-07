@@ -4,6 +4,7 @@ import { tierFor } from '@/shared/lib/tiers'
 import { getOrder } from '@/features/orders/actions/orders'
 import { DownloadReceiptButton } from '@/features/receipts/components/DownloadReceiptButton'
 import { ShareReceiptButton } from '@/features/receipts/components/ShareReceiptButton'
+import { ResendReceiptButton } from '@/features/orders/components/ResendReceiptButton'
 import { PaymentForm } from '@/features/orders/components/PaymentForm'
 import { OrderDetail } from '@/features/orders/components/OrderDetail'
 import { StatusActions } from '@/features/orders/components/StatusActions'
@@ -32,6 +33,7 @@ export default async function AdminOrderPage({
           numero={order.numero}
           telefono={order.comprador_telefono}
         />
+        {order.comprador_correo && <ResendReceiptButton orderId={order.id} />}
       </div>
       <PaymentForm order={order} />
       <div className='text-sm text-(--text-primary)'>
