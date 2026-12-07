@@ -134,6 +134,26 @@ export async function getProductOptions(): Promise<ProductOption[]> {
   }))
 }
 
+export type KnownCustomer = {
+  nombre: string
+  correo: string | null
+  telefono: string | null
+  tiene_cuenta: boolean
+}
+
+export async function getKnownCustomers(): Promise<KnownCustomer[]> {
+  const supabase = await getSupabase()
+  if (!(await verifyAdmin(supabase))) return []
+
+  // Only used to prefill the form: a failure must not block registering a sale.
+  const { data, error } = await supabase.rpc('clientes_para_orden')
+  if (error) {
+    console.error('Error fetching customers:', error)
+    return []
+  }
+  return data as KnownCustomer[]
+}
+
 export async function createOrder(input: NewOrderInput) {
   const supabase = await getSupabase()
   if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
