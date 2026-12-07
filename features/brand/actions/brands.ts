@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/shared/lib/supabase/server'
+import { verifyAdmin } from '@/shared/lib/auth'
 import { cookies } from 'next/headers'
 import type { Brand } from '@/shared/types'
 import { revalidatePath } from 'next/cache'
@@ -74,16 +75,7 @@ export async function updateBrand(
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
 
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims) return { error: 'No autorizado' }
-
-  const { data: profile } = await supabase
-    .from('usuarios')
-    .select('tipo_usuario')
-    .eq('id', auth.claims.sub)
-    .single()
-
-  if (profile?.tipo_usuario !== 'admin') return { error: 'No autorizado' }
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
 
   const { data, error } = await supabase
     .from('marcas')
@@ -116,16 +108,7 @@ export async function createBrand(brand: {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
 
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims) return { error: 'No autorizado' }
-
-  const { data: profile } = await supabase
-    .from('usuarios')
-    .select('tipo_usuario')
-    .eq('id', auth.claims.sub)
-    .single()
-
-  if (profile?.tipo_usuario !== 'admin') return { error: 'No autorizado' }
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
 
   const { data, error } = await supabase
     .from('marcas')
@@ -152,16 +135,7 @@ export async function updateBrandsOrder(
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
 
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims) return { error: 'No autorizado' }
-
-  const { data: profile } = await supabase
-    .from('usuarios')
-    .select('tipo_usuario')
-    .eq('id', auth.claims.sub)
-    .single()
-
-  if (profile?.tipo_usuario !== 'admin') return { error: 'No autorizado' }
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
 
   const { error } = await supabase.rpc('update_brands_order', {
     updates: updates
@@ -179,16 +153,7 @@ export async function deleteBrand(id: string) {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
 
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims) return { error: 'No autorizado' }
-
-  const { data: profile } = await supabase
-    .from('usuarios')
-    .select('tipo_usuario')
-    .eq('id', auth.claims.sub)
-    .single()
-
-  if (profile?.tipo_usuario !== 'admin') return { error: 'No autorizado' }
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
 
   const { error } = await supabase.from('marcas').delete().eq('id', id)
 

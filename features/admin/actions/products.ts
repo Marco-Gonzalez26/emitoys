@@ -1,23 +1,11 @@
 'use server'
 
 import { createClient } from '@/shared/lib/supabase/server'
+import { verifyAdmin } from '@/shared/lib/auth'
 import { cookies } from 'next/headers'
 import { uploadToCloudinary } from '@/shared/lib/cloudinary'
 import type { Product } from '@/shared/types'
 import type { ProductWithBrand } from '@/shared/types'
-
-async function verifyAdmin(supabase: ReturnType<typeof createClient>) {
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims) return false
-
-  const { data: profile } = await supabase
-    .from('usuarios')
-    .select('tipo_usuario')
-    .eq('id', auth.claims.sub)
-    .single()
-
-  return profile?.tipo_usuario === 'admin'
-}
 
 export async function getAdminProducts(): Promise<ProductWithBrand[]> {
   const cookieStore = await cookies()

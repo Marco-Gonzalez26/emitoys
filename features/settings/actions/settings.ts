@@ -4,6 +4,7 @@
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/shared/lib/supabase/server'
+import { verifyAdmin } from '@/shared/lib/auth'
 import type { ConfigKey, Configuracion } from '@/shared/types'
 
 export async function getConfiguracion(): Promise<Configuracion> {
@@ -24,16 +25,7 @@ export async function updateConfiguracion(config: Partial<Configuracion>) {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
 
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims) return { error: 'No autorizado' }
-
-  const { data: profile } = await supabase
-    .from('usuarios')
-    .select('tipo_usuario')
-    .eq('id', auth.claims.sub)
-    .single()
-
-  if (profile?.tipo_usuario !== 'admin') return { error: 'No autorizado' }
+  if (!(await verifyAdmin(supabase))) return { error: 'No autorizado' }
 
   const updates = Object.entries(config).map(([clave, valor]) =>
     supabase.from('configuracion').update({ valor }).eq('clave', clave)
