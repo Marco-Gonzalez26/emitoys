@@ -12,7 +12,14 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { ImageUploader } from './ImageUploader'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
-import { Button } from '@/shared/components/ui/button'
+import {
+  column,
+  formColumns,
+  FormActions,
+  FormError,
+  PageHeader,
+  Panel
+} from '@/shared/components/admin/AdminUI'
 import { TrashIcon } from 'lucide-react'
 
 interface BrandFormProps {
@@ -75,122 +82,106 @@ export function BrandForm({ brand }: BrandFormProps) {
   }
 
   return (
-    <div className='max-w-lg w-full'>
-      <div className='mb-8'>
-        <h1 className='text-2xl font-extrabold tracking-tight text-(--text-primary)'>
-          {brand ? 'Editar marca' : 'Nueva marca'}
-        </h1>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title={brand ? 'Editar marca' : 'Nueva marca'}
+        back={{ href: '/admin/dashboard/marcas', label: 'Marcas' }}
+      />
 
-      <form onSubmit={handleSubmit} className='flex flex-col gap-5'>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='nombre'>Nombre</Label>
-          <Input
-            id='nombre'
-            value={nombre}
-            onChange={(e) => {
-              setNombre(e.target.value)
-              if (!brand) {
-                setSlug(
-                  e.target.value
-                    .toLowerCase()
-                    .replace(/\s+/g, '-')
-                    .replace(/[^a-z0-9-]/g, '')
-                )
-              }
-            }}
-            required
-            placeholder='Hot Wheels'
-          />
-        </div>
-
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='slug'>Slug</Label>
-          <Input
-            id='slug'
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            required
-            placeholder='hot-wheels'
-          />
-        </div>
-
-        <div className='flex flex-col gap-2'>
-          <Label>Color</Label>
-          <div className='flex items-center gap-3'>
-            <input
-              type='color'
-              value={colorHex}
-              onChange={(e) => setColorHex(e.target.value)}
-              className='w-12 h-10 rounded-lg border border-border cursor-pointer bg-transparent'
-            />
+      <form onSubmit={handleSubmit} className={formColumns}>
+        <Panel title='Información'>
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='nombre'>Nombre</Label>
             <Input
-              value={colorHex}
-              onChange={(e) => setColorHex(e.target.value)}
+              id='nombre'
+              value={nombre}
+              onChange={(e) => {
+                setNombre(e.target.value)
+                if (!brand) {
+                  setSlug(
+                    e.target.value
+                      .toLowerCase()
+                      .replace(/\s+/g, '-')
+                      .replace(/[^a-z0-9-]/g, '')
+                  )
+                }
+              }}
               required
-              placeholder='#6B2FBF'
-              className='font-mono'
+              placeholder='Hot Wheels'
             />
           </div>
-        </div>
-        <div className='flex flex-col gap-2'>
-          <Label>Orden</Label>
-          <Input
-            value={orden}
-            onChange={(e) => setOrden(e.target.value)}
-            required
-            placeholder='1'
-          />
-        </div>
-        <div className='flex flex-col gap-2'>
-          <Label>Logo / Imagen</Label>
-          {logoUrl ? (
-            <div className='relative group'>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={logoUrl}
-                alt='Logo preview'
-                className='w-full h-32 object-contain rounded-xl border border-border bg-(--surface)'
+
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='slug'>Slug</Label>
+            <Input
+              id='slug'
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              required
+              placeholder='hot-wheels'
+            />
+          </div>
+
+          <div className='flex flex-col gap-2'>
+            <Label>Color</Label>
+            <div className='flex items-center gap-3'>
+              <input
+                type='color'
+                value={colorHex}
+                onChange={(e) => setColorHex(e.target.value)}
+                className='w-12 h-10 rounded-lg border border-border cursor-pointer bg-transparent'
               />
-              <button
-                type='button'
-                onClick={() => setLogoUrl('')}
-                className='absolute top-2 right-2 w-7 h-7 rounded-full bg-red-500 text-white text-xs flex items-center justify-center  transition-opacity cursor-pointer border-none'>
-                <TrashIcon className='w-4 h-4' />
-              </button>
+              <Input
+                value={colorHex}
+                onChange={(e) => setColorHex(e.target.value)}
+                required
+                placeholder='#6B2FBF'
+                className='font-mono'
+              />
             </div>
-          ) : (
-            <ImageUploader onUpload={setLogoUrl} disabled={loading} />
-          )}
-        </div>
+          </div>
+          <div className='flex flex-col gap-2'>
+            <Label>Orden</Label>
+            <Input
+              value={orden}
+              onChange={(e) => setOrden(e.target.value)}
+              required
+              placeholder='1'
+            />
+          </div>
+        </Panel>
 
-        {error && (
-          <p className='text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-4 py-2'>
-            {error}
-          </p>
-        )}
+        <div className={column}>
+          <Panel title='Logo'>
+            <div className='flex flex-col gap-2'>
+              <Label>Logo / Imagen</Label>
+              {logoUrl ? (
+                <div className='relative group'>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logoUrl}
+                    alt='Logo preview'
+                    className='w-full h-32 object-contain rounded-xl border border-border bg-(--surface)'
+                  />
+                  <button
+                    type='button'
+                    onClick={() => setLogoUrl('')}
+                    className='absolute top-2 right-2 w-7 h-7 rounded-full bg-red-500 text-white text-xs flex items-center justify-center  transition-opacity cursor-pointer border-none'>
+                    <TrashIcon className='w-4 h-4' />
+                  </button>
+                </div>
+              ) : (
+                <ImageUploader onUpload={setLogoUrl} disabled={loading} />
+              )}
+            </div>
+          </Panel>
 
-        <div className='flex gap-3 pt-2'>
-          {brand && (
-            <Button
-              type='button'
-              variant='destructive'
-              onClick={() => setShowDeleteConfirm(true)}
-              disabled={loading}>
-              Eliminar
-            </Button>
-          )}
-          <div className='flex-1' />
-          <Button
-            type='button'
-            variant='outline'
-            onClick={() => router.push('/admin/dashboard/marcas')}
-            disabled={loading}>
-            Cancelar
-          </Button>
-          <Button type='submit' disabled={loading}>
-            {loading ? 'Guardando...' : 'Guardar'}
-          </Button>
+          <FormError>{error}</FormError>
+          <FormActions
+            loading={loading}
+            onCancel={() => router.push('/admin/dashboard/marcas')}
+            onDelete={brand ? () => setShowDeleteConfirm(true) : undefined}
+          />
         </div>
       </form>
       <ConfirmDialog

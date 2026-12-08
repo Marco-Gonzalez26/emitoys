@@ -30,8 +30,20 @@ export async function proxy(request: NextRequest) {
   const claims = data?.claims
 
   // Redirect to login page if not logged in
-  if (!claims && request.nextUrl.pathname.startsWith('/admin')) {
-    return NextResponse.redirect(new URL('/iniciar-sesion', request.url))
+  const { pathname } = request.nextUrl
+  const isPrivate = ['/admin', '/perfil'].some((path) =>
+    pathname.startsWith(path)
+  )
+
+  if (!claims && isPrivate) {
+    const redirectResponse = NextResponse.redirect(
+      new URL('/iniciar-sesion', request.url)
+    )
+    // Keep any session cookies Supabase refreshed or cleared above
+    supabaseResponse.cookies
+      .getAll()
+      .forEach((cookie) => redirectResponse.cookies.set(cookie))
+    return redirectResponse
   }
 
   return supabaseResponse

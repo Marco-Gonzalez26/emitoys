@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
-import { MenuIcon, ShoppingCart, ArrowRight } from 'lucide-react'
+import { MenuIcon, ShoppingCart, ArrowRight, User, LayoutDashboard } from 'lucide-react'
 import type { Brand } from '@/shared/types'
 import { cn } from '@/shared/lib/utils'
 import { useCartStore } from '@/shared/store/cartStore'
@@ -17,6 +17,9 @@ import {
 
 type NavbarProps = {
   brands: Pick<Brand, 'nombre' | 'id' | 'slug' | 'color_hex'>[]
+  /** Only decides what to show: the admin pages check the role themselves */
+  isAdmin: boolean
+  isLoggedIn: boolean
 }
 
 const ESCALAS = ['1:64', '1:43', '1:18', '1:12']
@@ -54,7 +57,7 @@ function NavLink({
   )
 }
 
-export const Navbar = ({ brands }: NavbarProps) => {
+export const Navbar = ({ brands, isAdmin, isLoggedIn }: NavbarProps) => {
   const [dropDownOpen, setDropDownOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const cartCount = useCartStore((s) => s.totalItems())
@@ -134,6 +137,26 @@ export const Navbar = ({ brands }: NavbarProps) => {
       </div>
 
       <div className='hidden items-center gap-2 md:flex'>
+        {isAdmin && (
+          <Link
+            href='/admin/dashboard'
+            aria-label='Ir a administración'
+            title='Ir a administración'
+            className='nerv-btn nerv-btn--icon nerv-btn--brand xl:w-auto xl:gap-2 xl:px-4'>
+            <LayoutDashboard className='h-5 w-5' />
+            <span className='hidden xl:inline'>Ir a administración</span>
+          </Link>
+        )}
+        {isLoggedIn ? (
+          <Link href='/perfil' aria-label='Mi cuenta' title='Mi cuenta' className='nerv-btn nerv-btn--icon'>
+            <User className='h-5 w-5' />
+          </Link>
+        ) : (
+          <Link href='/iniciar-sesion' className='nerv-btn nerv-btn--sm'>
+            <User className='h-4 w-4' />
+            Iniciar sesión
+          </Link>
+        )}
         <span className='relative inline-flex'>
           <button aria-label='Carrito de compras' className='nerv-btn nerv-btn--icon'>
             <ShoppingCart className='h-5 w-5' />
@@ -199,7 +222,33 @@ export const Navbar = ({ brands }: NavbarProps) => {
                 </NavLink>
               </div>
 
-              <div className='mt-auto flex items-center justify-between border-t border-(--border) px-6 pt-4'>
+              {isAdmin && (
+                <div className='mt-auto px-6 pb-4'>
+                  <Link
+                    href='/admin/dashboard'
+                    onClick={closeMobile}
+                    className='nerv-btn nerv-btn--brand nerv-btn--block'>
+                    <LayoutDashboard className='h-5 w-5' />
+                    Ir a administración
+                  </Link>
+                </div>
+              )}
+
+              <div
+                className={cn(
+                  'flex items-center justify-between border-t border-(--border) px-6 pt-4',
+                  !isAdmin && 'mt-auto'
+                )}>
+                {isLoggedIn ? (
+                  <Link href='/perfil' onClick={closeMobile} aria-label='Mi cuenta' className='nerv-btn nerv-btn--icon'>
+                    <User className='h-5 w-5' />
+                  </Link>
+                ) : (
+                  <Link href='/iniciar-sesion' onClick={closeMobile} className='nerv-btn nerv-btn--sm'>
+                    <User className='h-4 w-4' />
+                    Iniciar sesión
+                  </Link>
+                )}
                 <span className='relative inline-flex'>
                   <button aria-label='Carrito de compras' className='nerv-btn nerv-btn--icon'>
                     <ShoppingCart className='h-5 w-5' />

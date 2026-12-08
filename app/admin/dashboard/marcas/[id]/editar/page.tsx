@@ -11,9 +11,5 @@ export default async function EditarMarcaPage({
   const brand = await getBrandById(id)
   if (!brand) notFound()
 
-  return (
-    <div className='px-6 py-8 md:px-10 flex justify-center w-full'>
-      <BrandForm brand={brand} />
-    </div>
-  )
+  return <BrandForm brand={brand} />
 }

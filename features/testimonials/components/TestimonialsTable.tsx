@@ -10,7 +10,15 @@ import {
   deleteTestimonial,
   toggleTestimonialActive
 } from '../actions/testimonials'
-import { Button } from '@/shared/components/ui/button'
+import { PageHeader, Panel, tablePanel } from '@/shared/components/admin/AdminUI'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/shared/components/ui/table'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { ErrorDialog } from '@/shared/components/ErrorDialog'
 
@@ -55,101 +63,100 @@ export function TestimonialsTable({
   }
 
   return (
-    <div className='px-6 py-8 md:px-10'>
-      <div className='flex items-center justify-between mb-6'>
-        <h1 className='text-2xl font-extrabold tracking-tight text-(--text-primary)'>
-          Testimonios
-        </h1>
-        <Button asChild>
-          <Link href='/admin/dashboard/testimonios/nueva'>+ Nuevo testimonio</Link>
-        </Button>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader title='Testimonios' description='Opiniones que se muestran en la tienda.'>
+        <Link
+          href='/admin/dashboard/testimonios/nueva'
+          className='nerv-btn nerv-btn--brand nerv-btn--sm'>
+          Nuevo testimonio
+        </Link>
+      </PageHeader>
 
-      {testimonials.length === 0 ? (
-        <div className='text-center py-16 text-(--text-secondary)'>
-          No hay testimonios registrados
-        </div>
-      ) : (
-        <div className='flex flex-col gap-3'>
-          {testimonials.map((t) => (
-            <div
-              key={t.id}
-              className={cn(
-                'flex flex-wrap items-center gap-4 px-4 py-3 bg-(--surface) border border-border rounded-xl',
-                !t.activo && 'opacity-60'
-              )}>
-              {t.foto_url ? (
-                <Image
-                  src={t.foto_url}
-                  alt={t.nombre_cliente}
-                  width={40}
-                  height={40}
-                  className='w-10 h-10 rounded-full object-cover border border-border shrink-0'
-                />
-              ) : (
-                <div className='w-10 h-10 rounded-full bg-(--brand) text-(--brand-on) flex items-center justify-center text-sm font-extrabold shrink-0'>
-                  {t.nombre_cliente.charAt(0).toUpperCase()}
-                </div>
-              )}
-
-              <div className='flex flex-col gap-0.5 min-w-0 flex-1'>
-                <div className='flex items-center gap-2 flex-wrap'>
-                  <span className='text-sm font-semibold text-(--text-primary) truncate'>
-                    {t.nombre_cliente}
-                  </span>
-                  <span className='flex items-center gap-0.5'>
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <Star
-                        key={i}
-                        className={cn(
-                          'w-3.5 h-3.5',
-                          i < t.estrellas
-                            ? 'fill-(--alert) text-(--edge)'
-                            : 'fill-(--surface-2) text-(--surface-2)'
-                        )}
-                      />
-                    ))}
-                  </span>
-                </div>
-                <p className='text-xs text-(--text-secondary) leading-relaxed line-clamp-2 m-0'>
-                  &ldquo;{t.comentario}&rdquo;
-                </p>
-              </div>
-
-              <span
-                className={cn(
-                  'text-xs font-semibold px-2.5 py-1 rounded-full shrink-0',
-                  t.activo
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-(--surface-2) text-(--text-secondary)'
-                )}>
-                {t.activo ? 'Visible' : 'Oculto'}
-              </span>
-
-              <div className='flex items-center gap-2 ml-auto shrink-0'>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={() => handleToggle(t)}>
-                  {t.activo ? 'Ocultar' : 'Mostrar'}
-                </Button>
-                <Button variant='outline' size='sm' asChild>
-                  <Link
-                    href={`/admin/dashboard/testimonios/${t.id}/editar`}>
-                    Editar
-                  </Link>
-                </Button>
-                <Button
-                  variant='destructive'
-                  size='sm'
-                  onClick={() => setDeleteTarget(t)}>
-                  Eliminar
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <Panel bodyClassName={tablePanel}>
+        {testimonials.length === 0 ? (
+          <p className='m-0 p-8 text-center text-(--text-secondary)'>
+            No hay testimonios registrados
+          </p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Comentario</TableHead>
+                <TableHead>Estrellas</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className='text-right'>Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {testimonials.map((t) => (
+                <TableRow key={t.id}>
+                  <TableCell>
+                    <div className='flex items-center gap-3'>
+                      {t.foto_url ? (
+                        <Image
+                          src={t.foto_url}
+                          alt=''
+                          width={40}
+                          height={40}
+                          className='h-10 w-10 shrink-0 border border-(--border) object-cover'
+                        />
+                      ) : (
+                        <div className='flex h-10 w-10 shrink-0 items-center justify-center bg-(--brand) font-extrabold text-(--brand-on)'>
+                          {t.nombre_cliente.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <span className='font-semibold'>{t.nombre_cliente}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className='min-w-64 text-wrap text-(--text-secondary)'>
+                    <p className='m-0 line-clamp-2'>{t.comentario}</p>
+                  </TableCell>
+                  <TableCell>
+                    <span className='flex gap-0.5' aria-label={`${t.estrellas} de 5`}>
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <Star
+                          key={i}
+                          aria-hidden='true'
+                          className={cn(
+                            'h-3.5 w-3.5',
+                            i < t.estrellas
+                              ? 'fill-(--alert) text-(--edge)'
+                              : 'fill-(--surface-2) text-(--surface-2)'
+                          )}
+                        />
+                      ))}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <span className={cn('nerv-tag', t.activo ? 'nerv-tag--go' : 'nerv-tag--muted')}>
+                      {t.activo ? 'Visible' : 'Oculto'}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className='flex items-center justify-end gap-2'>
+                      <button type='button' onClick={() => handleToggle(t)} className='nerv-btn nerv-btn--sm'>
+                        {t.activo ? 'Ocultar' : 'Mostrar'}
+                      </button>
+                      <Link
+                        href={`/admin/dashboard/testimonios/${t.id}/editar`}
+                        className='nerv-btn nerv-btn--sm'>
+                        Editar
+                      </Link>
+                      <button
+                        type='button'
+                        onClick={() => setDeleteTarget(t)}
+                        className='cursor-pointer border-none bg-transparent p-1 text-xs font-semibold text-(--alert-ink) underline'>
+                        Eliminar
+                      </button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Panel>
 
       <ConfirmDialog
         open={!!deleteTarget}

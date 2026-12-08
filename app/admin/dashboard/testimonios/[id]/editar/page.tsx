@@ -11,9 +11,5 @@ export default async function EditarTestimonioPage({
   const testimonial = await getTestimonialById(id)
   if (!testimonial) notFound()
 
-  return (
-    <div className='px-6 py-8 md:px-10 flex justify-center w-full'>
-      <TestimonialForm testimonial={testimonial} />
-    </div>
-  )
+  return <TestimonialForm testimonial={testimonial} />
 }
