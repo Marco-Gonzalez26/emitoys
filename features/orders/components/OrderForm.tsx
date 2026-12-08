@@ -10,10 +10,12 @@ import {
   type ProductOption
 } from '../actions/orders'
 import { money } from '../status'
+import { column, FormError, Panel } from '@/shared/components/admin/AdminUI'
 import { ProductPicker } from './ProductPicker'
+import { tierFor } from '@/shared/lib/tiers'
+import type { Payment, Tier } from '@/shared/types'
+import { PaymentFields } from './PaymentFields'
 
-const sectionTitle =
-  'mb-3 text-xs font-semibold uppercase tracking-widest text-(--text-secondary)'
 const hint = 'm-0 text-xs text-(--text-secondary)'
 
 type Line = {
@@ -37,11 +39,21 @@ const same = (a: string | null, b: string) =>
 
 export function OrderForm({
   products,
-  customers
+  customers,
+  tiers,
+  seller
 }: {
   products: ProductOption[]
   customers: KnownCustomer[]
+  tiers: Tier[]
+  seller: string
 }) {
+  const [payment, setPayment] = useState<Payment>({
+    vendedor: seller,
+    modalidad: 'inmediata',
+    metodo_pago: '',
+    abonado: '0'
+  })
   const [buyer, setBuyer] = useState<Buyer>({ nombre: '', correo: '', telefono: '' })
   // Fields we filled ourselves, so they can be replaced or cleared later.
   const [autofilled, setAutofilled] = useState<(keyof Buyer)[]>([])
@@ -51,6 +63,8 @@ export function OrderForm({
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const tier = match?.tiene_cuenta ? tierFor(match.ordenes, tiers).current : null
 
   const total =
     lines.reduce((sum, l) => sum + Number(l.cantidad) * Number(l.precio), 0) +
@@ -103,6 +117,7 @@ export function OrderForm({
       correo: buyer.correo.trim(),
       costoEnvio: Number(shipping),
       notas: notes,
+      pago: payment,
       items: lines.map((l) => ({
         producto_id: l.producto_id,
         cantidad: Number(l.cantidad),
@@ -143,157 +158,157 @@ export function OrderForm({
   )
 
   return (
-    <form onSubmit={handleSubmit} className='flex max-w-3xl flex-col gap-8'>
-      <fieldset className='m-0 border-0 p-0'>
-        <legend className={sectionTitle}>Datos del comprador</legend>
-        <div className='grid gap-4 md:grid-cols-3'>
-          {buyerField('nombre', 'Nombre del comprador', 'Ej. Ana Pérez', 'Obligatorio.')}
-          {buyerField('correo', 'Correo (opcional)', 'cliente@correo.com', 'Con este correo verá la orden en su cuenta.', 'email')}
-          {buyerField('telefono', 'Teléfono (opcional)', '09XXXXXXXX', 'El número de WhatsApp de la venta.', 'tel')}
-        </div>
-        {(['nombre', 'correo'] as const).map((field) => (
-          <datalist key={field} id={`${field}-clientes`}>
-            {customers.map(
-              (c, i) => c[field] && <option key={i} value={c[field]} />
-            )}
-          </datalist>
-        ))}
-        {match && (
-          <p role='status' className='mt-3 mb-0 text-sm font-semibold text-(--signal-ink)'>
-            Cliente encontrado: {match.nombre}
-            {match.tiene_cuenta ? ' (tiene cuenta)' : ' (compró antes, sin cuenta)'}.
-          </p>
-        )}
-      </fieldset>
-
-      <fieldset className='m-0 flex flex-col gap-3 border-0 p-0'>
-        <legend className='mb-2 text-xs font-semibold uppercase tracking-widest text-(--text-secondary)'>
-          Productos vendidos
-        </legend>
-        {lines.map((line) => (
-          <div
-            key={line.key}
-            className='grid grid-cols-2 items-end gap-3 border-b border-(--border) pb-3 md:grid-cols-[minmax(0,1fr)_5rem_8rem_6rem_auto]'>
-            <div className='col-span-2 flex flex-col gap-2 md:col-span-1'>
-              <Label htmlFor={`producto-${line.key}`}>Producto</Label>
-              <ProductPicker
-                id={`producto-${line.key}`}
-                products={products}
-                value={line.producto_id}
-                onChange={(product) =>
-                  updateLine(line.key, {
-                    producto_id: product.id,
-                    precio: String(product.precio)
-                  })
-                }
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor={`cantidad-${line.key}`}>Cantidad</Label>
-              <Input
-                id={`cantidad-${line.key}`}
-                type='number'
-                min={1}
-                max={products.find((p) => p.id === line.producto_id)?.stock}
-                required
-                value={line.cantidad}
-                onChange={(e) => updateLine(line.key, { cantidad: e.target.value })}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor={`precio-${line.key}`}>Precio unitario ($)</Label>
-              <Input
-                id={`precio-${line.key}`}
-                type='number'
-                min={0}
-                step='0.01'
-                required
-                value={line.precio}
-                onChange={(e) => updateLine(line.key, { precio: e.target.value })}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <span className='text-sm font-medium text-(--text-primary)'>Subtotal</span>
-              <output className='flex h-9 items-center text-sm font-semibold text-(--text-primary)'>
-                {money(Number(line.cantidad) * Number(line.precio))}
-              </output>
-            </div>
-            <button
-              type='button'
-              disabled={lines.length === 1}
-              onClick={() => setLines(lines.filter((l) => l.key !== line.key))}
-              className='nerv-btn nerv-btn--sm justify-self-end'>
-              Quitar
-            </button>
+    <form onSubmit={handleSubmit} className='grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]'>
+      <div className={column}>
+        <Panel title='Datos del comprador'>
+          <div className='grid gap-4 md:grid-cols-3'>
+            {buyerField('nombre', 'Nombre del comprador', 'Ej. Ana Pérez', 'Obligatorio.')}
+            {buyerField('correo', 'Correo (opcional)', 'cliente@correo.com', 'Con este correo verá la orden en su cuenta.', 'email')}
+            {buyerField('telefono', 'Teléfono (opcional)', '09XXXXXXXX', 'El número de WhatsApp de la venta.', 'tel')}
           </div>
-        ))}
-        <p className={hint}>
-          El precio se llena con el del producto; cámbialo si acordaste otro.
-        </p>
-        <button
-          type='button'
-          onClick={() =>
-            setLines([...lines, emptyLine(lines[lines.length - 1].key + 1)])
-          }
-          className='nerv-btn nerv-btn--sm self-start'>
-          Agregar producto
-        </button>
-      </fieldset>
-
-      <fieldset className='m-0 flex flex-col gap-4 border-0 p-0'>
-        <legend className={sectionTitle}>Envío y notas</legend>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='envio'>Costo de envío ($)</Label>
-          <Input
-            id='envio'
-            type='number'
-            min={0}
-            step='0.01'
-            aria-describedby='envio-ayuda'
-            value={shipping}
-            onChange={(e) => setShipping(e.target.value)}
-            className='w-32'
-          />
-          <p id='envio-ayuda' className={hint}>
-            Deja 0 si no se cobra envío.
+          {(['nombre', 'correo'] as const).map((field) => (
+            <datalist key={field} id={`${field}-clientes`}>
+              {customers.map(
+                (c, i) => c[field] && <option key={i} value={c[field]} />
+              )}
+            </datalist>
+          ))}
+          {match && (
+            <p role='status' className='mt-3 mb-0 text-sm font-semibold text-(--signal-ink)'>
+              Cliente encontrado: {match.nombre}
+              {match.tiene_cuenta ? ' (tiene cuenta)' : ' (compró antes, sin cuenta)'}.
+            </p>
+          )}
+          {tier && (
+            <p className='mt-1 mb-0 text-sm text-(--text-primary)'>
+              <span className='nerv-tag nerv-tag--alert'>{tier.nombre}</span>{' '}
+              {tier.beneficios}
+            </p>
+          )}
+        </Panel>
+        <Panel title='Productos vendidos'>
+          {lines.map((line) => (
+            <div
+              key={line.key}
+              className='grid grid-cols-2 items-end gap-3 border-b border-(--border) pb-3 sm:grid-cols-[6rem_10rem_minmax(0,1fr)_auto]'>
+              <div className='col-span-full flex flex-col gap-2'>
+                <Label htmlFor={`producto-${line.key}`}>Producto</Label>
+                <ProductPicker
+                  id={`producto-${line.key}`}
+                  products={products}
+                  value={line.producto_id}
+                  onChange={(product) =>
+                    updateLine(line.key, {
+                      producto_id: product.id,
+                      precio: String(product.precio)
+                    })
+                  }
+                />
+              </div>
+              <div className='flex flex-col gap-2'>
+                <Label htmlFor={`cantidad-${line.key}`}>Cantidad</Label>
+                <Input
+                  id={`cantidad-${line.key}`}
+                  type='number'
+                  min={1}
+                  max={products.find((p) => p.id === line.producto_id)?.stock}
+                  required
+                  value={line.cantidad}
+                  onChange={(e) => updateLine(line.key, { cantidad: e.target.value })}
+                />
+              </div>
+              <div className='flex flex-col gap-2'>
+                <Label htmlFor={`precio-${line.key}`}>Precio unitario ($)</Label>
+                <Input
+                  id={`precio-${line.key}`}
+                  type='number'
+                  min={0}
+                  step='0.01'
+                  required
+                  value={line.precio}
+                  onChange={(e) => updateLine(line.key, { precio: e.target.value })}
+                />
+              </div>
+              <div className='flex flex-col gap-2'>
+                <span className='text-sm font-medium text-(--text-primary)'>Subtotal</span>
+                <output className='flex h-9 items-center text-sm font-semibold text-(--text-primary)'>
+                  {money(Number(line.cantidad) * Number(line.precio))}
+                </output>
+              </div>
+              <button
+                type='button'
+                disabled={lines.length === 1}
+                onClick={() => setLines(lines.filter((l) => l.key !== line.key))}
+                className='nerv-btn nerv-btn--sm justify-self-end'>
+                Quitar
+              </button>
+            </div>
+          ))}
+          <p className={hint}>
+            El precio se llena con el del producto; cámbialo si acordaste otro.
           </p>
-        </div>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='notas'>Notas (el cliente puede verlas)</Label>
-          <Textarea
-            id='notas'
-            placeholder='Ej. Entrega acordada para el viernes'
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </div>
-      </fieldset>
+          <button
+            type='button'
+            onClick={() =>
+              setLines([...lines, emptyLine(lines[lines.length - 1].key + 1)])
+            }
+            className='nerv-btn nerv-btn--sm self-start'>
+            Agregar producto
+          </button>
+        </Panel>
+      </div>
 
-      <dl className='m-0 grid max-w-xs grid-cols-2 gap-1 text-sm text-(--text-secondary)'>
-        <dt>Productos</dt>
-        <dd className='m-0 text-right'>{money(total - Number(shipping))}</dd>
-        <dt>Envío</dt>
-        <dd className='m-0 text-right'>{money(Number(shipping))}</dd>
-        <dt className='text-lg font-extrabold text-(--text-primary)'>Total</dt>
-        <dd className='m-0 text-right text-lg font-extrabold text-(--text-primary)'>
-          {money(total)}
-        </dd>
-      </dl>
-
-      {error && (
-        <p
-          role='alert'
-          className='m-0 border-2 border-(--edge) bg-(--alert) px-4 py-2 text-sm font-semibold text-(--alert-on)'>
-          {error}
-        </p>
-      )}
-
-      <button
-        type='submit'
-        disabled={loading}
-        className='nerv-btn nerv-btn--brand self-start'>
-        {loading ? 'Registrando...' : 'Registrar orden'}
-      </button>
+      <div className={column}>
+        <Panel title='Pago'>
+          <PaymentFields value={payment} onChange={setPayment} />
+        </Panel>
+        <Panel title='Envío y notas'>
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='envio'>Costo de envío ($)</Label>
+            <Input
+              id='envio'
+              type='number'
+              min={0}
+              step='0.01'
+              aria-describedby='envio-ayuda'
+              value={shipping}
+              onChange={(e) => setShipping(e.target.value)}
+              className='w-32'
+            />
+            <p id='envio-ayuda' className={hint}>
+              Deja 0 si no se cobra envío.
+            </p>
+          </div>
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='notas'>Notas (el cliente puede verlas)</Label>
+            <Textarea
+              id='notas'
+              placeholder='Ej. Entrega acordada para el viernes'
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+        </Panel>
+        <Panel title='Resumen'>
+          <dl className='m-0 grid grid-cols-2 gap-1 text-sm text-(--text-secondary)'>
+            <dt>Productos</dt>
+            <dd className='m-0 text-right'>{money(total - Number(shipping))}</dd>
+            <dt>Envío</dt>
+            <dd className='m-0 text-right'>{money(Number(shipping))}</dd>
+            <dt className='text-lg font-extrabold text-(--text-primary)'>Total</dt>
+            <dd className='m-0 text-right text-lg font-extrabold text-(--text-primary)'>
+              {money(total)}
+            </dd>
+          </dl>
+          <FormError>{error}</FormError>
+          <button
+            type='submit'
+            disabled={loading}
+            className='nerv-btn nerv-btn--brand nerv-btn--block'>
+            {loading ? 'Registrando...' : 'Registrar orden'}
+          </button>
+        </Panel>
+      </div>
     </form>
   )
 }

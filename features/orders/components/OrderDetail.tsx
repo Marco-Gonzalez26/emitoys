@@ -43,6 +43,14 @@ export function OrderDetail({ order }: { order: Order }) {
             <span>Total</span>
             <span>{money(order.costo_total)}</span>
           </div>
+          <div className='flex justify-between text-(--text-secondary)'>
+            <span>Abonado</span>
+            <span>{money(order.abonado)}</span>
+          </div>
+          <div className='flex justify-between font-semibold'>
+            <span>Pendiente</span>
+            <span>{money(order.costo_total - order.abonado)}</span>
+          </div>
         </div>
       </NervPanel>
 

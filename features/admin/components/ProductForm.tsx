@@ -12,7 +12,14 @@ import { createProduct, updateProduct, deleteProduct } from '../actions/products
 import { ImageUploader } from './ImageUploader'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { Input } from '@/shared/components/ui/input'
-import { Button } from '@/shared/components/ui/button'
+import {
+  column,
+  formColumns,
+  FormActions,
+  FormError,
+  PageHeader,
+  Panel
+} from '@/shared/components/admin/AdminUI'
 import { Textarea } from '@/shared/components/ui/textarea'
 import {
   Select,
@@ -139,292 +146,270 @@ export function ProductForm({ product, brands }: ProductFormProps) {
   }
 
   return (
-    <div className='w-full max-w-2xl mx-auto px-4 sm:px-6'>
-      <div className='mb-8'>
-        <h1 className='text-2xl font-extrabold tracking-tight text-[var(--text-primary)]'>
-          {product ? 'Editar producto' : 'Nuevo producto'}
-        </h1>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title={product ? 'Editar producto' : 'Nuevo producto'}
+        back={{ href: '/admin/dashboard/productos', label: 'Productos' }}
+      />
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-5'>
-          <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='nombre'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nombre *</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      onChange={(e) => {
-                        field.onChange(e)
-                        autoSlug(e.target.value)
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='slug'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Slug *</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='codigo'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Código</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='marca_id'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Marca *</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder='Seleccionar marca' />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {brands.map((b) => (
-                        <SelectItem key={b.id} value={b.id}>{b.nombre}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <FormField
-            control={form.control}
-            name='descripcion'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Descripción</FormLabel>
-                <FormControl>
-                  <Textarea {...field} rows={3} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='escala'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Escala</FormLabel>
-                  <Select
-                    value={field.value || '_none'}
-                    onValueChange={(v) => field.onChange(v === '_none' ? '' : v)}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value='_none'>Sin escala</SelectItem>
-                      {ESCALAS.map((e) => (
-                        <SelectItem key={e} value={e}>{e}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='precio'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Precio *</FormLabel>
-                  <FormControl>
-                    <Input type='number' step='0.01' min='0' {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='precio_oferta'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Precio oferta</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      step='0.01'
-                      min='0'
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='stock'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Stock *</FormLabel>
-                  <FormControl>
-                    <Input type='number' min='0' {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control as Control<ProductFormData>}
-              name='estado'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Estado *</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value='disponible'>Disponible</SelectItem>
-                      <SelectItem value='pre_venta'>Pre-venta</SelectItem>
-                      <SelectItem value='agotado'>Agotado</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className='flex flex-col gap-2'>
-              <FormLabel>Opciones</FormLabel>
-              <div className='flex items-center gap-4 h-9'>
+        <form onSubmit={form.handleSubmit(onSubmit)} className={formColumns}>
+          <div className={column}>
+            <Panel title='Información'>
+              <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
                 <FormField
                   control={form.control as Control<ProductFormData>}
-                  name='es_destacado'
+                  name='nombre'
                   render={({ field }) => (
-                    <label className='flex items-center gap-2 cursor-pointer text-sm'>
-                      <input
-                        type='checkbox'
-                        checked={field.value}
-                        onChange={field.onChange}
-                        className='h-4 w-4 rounded border-[var(--border)]'
-                      />
-                      Destacado
-                    </label>
+                    <FormItem>
+                      <FormLabel>Nombre *</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e)
+                            autoSlug(e.target.value)
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
                   )}
                 />
                 <FormField
                   control={form.control as Control<ProductFormData>}
-                  name='es_nuevo'
+                  name='slug'
                   render={({ field }) => (
-                    <label className='flex items-center gap-2 cursor-pointer text-sm'>
-                      <input
-                        type='checkbox'
-                        checked={field.value}
-                        onChange={field.onChange}
-                        className='h-4 w-4 rounded border-[var(--border)]'
-                      />
-                      Nuevo
-                    </label>
+                    <FormItem>
+                      <FormLabel>Slug *</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
                   )}
                 />
               </div>
-            </div>
+              <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+                <FormField
+                  control={form.control as Control<ProductFormData>}
+                  name='marca_id'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Marca *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className='w-full'>
+                            <SelectValue placeholder='Seleccionar marca' />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {brands.map((b) => (
+                            <SelectItem key={b.id} value={b.id}>{b.nombre}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control as Control<ProductFormData>}
+                  name='codigo'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Código</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              <FormField
+                control={form.control as Control<ProductFormData>}
+                name='escala'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Escala</FormLabel>
+                    <Select
+                      value={field.value || '_none'}
+                      onValueChange={(v) => field.onChange(v === '_none' ? '' : v)}>
+                      <FormControl>
+                        <SelectTrigger className='w-full'>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value='_none'>Sin escala</SelectItem>
+                        {ESCALAS.map((e) => (
+                          <SelectItem key={e} value={e}>{e}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              </div>
+              <FormField
+                control={form.control}
+                name='descripcion'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Descripción</FormLabel>
+                    <FormControl>
+                      <Textarea {...field} rows={3} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </Panel>
+
+            <Panel title='Imágenes'>
+              <div className='grid grid-cols-2 sm:grid-cols-4 gap-3'>
+                {imagenes.map((img, i) => (
+                  <div key={i} className='relative group'>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img.url}
+                      alt={`Imagen ${i + 1}`}
+                      className='w-full h-24 object-cover border border-(--border)'
+                    />
+                    <button
+                      type='button'
+                      onClick={() => removeImage(i)}
+                      className='absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 text-white text-xs flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100 transition-opacity border-none cursor-pointer'>
+                      <TrashIcon className='w-4 h-4' />
+                    </button>
+                    <span className='absolute bottom-1 left-1 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded'>
+                      {img.orden === 0 ? 'Principal' : `#${img.orden + 1}`}
+                    </span>
+                  </div>
+                ))}
+                {imagenes.length < 8 && (
+                  <ImageUploader onUpload={addImage} disabled={loading} />
+                )}
+              </div>
+              <p className='m-0 text-xs text-(--text-secondary)'>
+                La primera es la principal. Máximo 8.
+              </p>
+            </Panel>
           </div>
 
-          <div className='flex flex-col gap-2'>
-            <FormLabel>Imágenes</FormLabel>
-            <div className='grid grid-cols-2 sm:grid-cols-4 gap-3'>
-              {imagenes.map((img, i) => (
-                <div key={i} className='relative group'>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.url}
-                    alt={`Imagen ${i + 1}`}
-                    className='w-full h-24 object-cover rounded-lg border border-[var(--border)]'
-                  />
-                  <button
-                    type='button'
-                    onClick={() => removeImage(i)}
-                    className='absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity border-none cursor-pointer'>
-                    <TrashIcon className='w-4 h-4' />
-                  </button>
-                  <span className='absolute bottom-1 left-1 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded'>
-                    {img.orden === 0 ? 'Principal' : `#${img.orden + 1}`}
-                  </span>
-                </div>
-              ))}
-              {imagenes.length < 8 && (
-                <ImageUploader onUpload={addImage} disabled={loading} />
-              )}
-            </div>
-          </div>
+          <div className={column}>
+            <Panel title='Precio y stock'>
+              <div className='grid grid-cols-2 gap-4'>
+                <FormField
+                  control={form.control as Control<ProductFormData>}
+                  name='precio'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Precio *</FormLabel>
+                      <FormControl>
+                        <Input type='number' step='0.01' min='0' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control as Control<ProductFormData>}
+                  name='precio_oferta'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Precio oferta</FormLabel>
+                      <FormControl>
+                        <Input
+                          type='number'
+                          step='0.01'
+                          min='0'
+                          value={field.value ?? ''}
+                          onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control as Control<ProductFormData>}
+                  name='stock'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Stock *</FormLabel>
+                      <FormControl>
+                        <Input type='number' min='0' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control as Control<ProductFormData>}
+                  name='estado'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estado *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className='w-full'>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value='disponible'>Disponible</SelectItem>
+                          <SelectItem value='pre_venta'>Pre-venta</SelectItem>
+                          <SelectItem value='agotado'>Agotado</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </Panel>
 
-          {error && (
-            <p className='text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-4 py-2'>
-              {error}
-            </p>
-          )}
+            <Panel title='Visibilidad' bodyClassName='gap-3'>
+              <FormField
+                control={form.control as Control<ProductFormData>}
+                name='es_destacado'
+                render={({ field }) => (
+                  <label className='flex items-center gap-2 cursor-pointer text-sm'>
+                    <input
+                      type='checkbox'
+                      checked={field.value}
+                      onChange={field.onChange}
+                      className='h-4 w-4 rounded border-[var(--border)]'
+                    />
+                    Destacado
+                  </label>
+                )}
+              />
+              <FormField
+                control={form.control as Control<ProductFormData>}
+                name='es_nuevo'
+                render={({ field }) => (
+                  <label className='flex items-center gap-2 cursor-pointer text-sm'>
+                    <input
+                      type='checkbox'
+                      checked={field.value}
+                      onChange={field.onChange}
+                      className='h-4 w-4 rounded border-[var(--border)]'
+                    />
+                    Nuevo
+                  </label>
+                )}
+              />
+            </Panel>
 
-          <div className='flex flex-col sm:flex-row gap-3 pt-2'>
-            {product && (
-              <Button
-                type='button'
-                variant='destructive'
-                onClick={() => setShowDeleteConfirm(true)}
-                disabled={loading}>
-                Eliminar
-              </Button>
-            )}
-            <div className='hidden sm:block flex-1' />
-            <Button
-              type='button'
-              variant='outline'
-              onClick={() => router.push('/admin/dashboard/productos')}
-              disabled={loading}>
-              Cancelar
-            </Button>
-            <Button
-              type='submit'
-              disabled={loading}>
-              {loading ? 'Guardando...' : 'Guardar'}
-            </Button>
+            <FormError>{error}</FormError>
+            <FormActions
+              loading={loading}
+              onCancel={() => router.push('/admin/dashboard/productos')}
+              onDelete={product ? () => setShowDeleteConfirm(true) : undefined}
+            />
           </div>
         </form>
       </Form>

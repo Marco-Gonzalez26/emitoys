@@ -18,6 +18,11 @@ export default async function MyOrderPage({
         ← Volver a mi cuenta
       </Link>
       <OrderDetail order={order} />
+      <Link
+        href={`/nota/${order.token_publico}`}
+        className='nerv-btn nerv-btn--brand nerv-btn--sm self-start'>
+        Ver nota de venta
+      </Link>
     </div>
   )
 }

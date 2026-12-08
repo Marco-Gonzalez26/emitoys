@@ -104,6 +104,12 @@ export type Order = {
   comprador_telefono: string | null
   token_publico: string
   historial?: OrderEvent[]
+  vendedor: string | null
+  modalidad: Modality
+  metodo_pago: string | null
+  abonado: number
+  comprobante_url: string | null
+  updated_at: string
   carrito_id: string | null
   direccion_envio_id: string | null
   direccion_envio?: ShippingAddress
@@ -114,6 +120,53 @@ export type Order = {
   notas: string | null
   created_at: string
   items?: OrderItem[]
+}
+
+export type Tier = {
+  codigo: string
+  nombre: string
+  min_ordenes: number
+  beneficios: string
+}
+
+export type Modality = 'inmediata' | 'preventa'
+
+/** Form values: the amount stays a string while it is being typed. */
+export type Payment = {
+  vendedor: string
+  modalidad: Modality
+  metodo_pago: string
+  abonado: string
+}
+
+export type Receipt = {
+  numero: number
+  fecha: string
+  actualizada: string
+  vendedor: string | null
+  modalidad: Modality
+  metodo_pago: string | null
+  abonado: number
+  comprobante: string | null
+  estado: OrderStatus
+  comprador: string
+  subtotal: number
+  envio: number
+  total: number
+  notas: string | null
+  items: {
+    nombre: string
+    cantidad: number
+    precio: number
+    imagen: string | null
+  }[]
+  negocio: {
+    nombre: string
+    identificacion: string
+    direccion: string
+    telefono: string
+    correo: string
+  }
 }
 
 export type OrderEvent = {
@@ -175,5 +228,8 @@ export type ConfigKey =
   | 'facebook'
   | 'comunidad_contenido'
   | 'envios_contenido'
+  | 'negocio_nombre'
+  | 'negocio_identificacion'
+  | 'negocio_direccion'
 
 export type Configuracion = Record<ConfigKey, string>
