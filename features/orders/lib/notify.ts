@@ -31,6 +31,7 @@ function emailBody(name: string, lines: string[], link: { url: string; label: st
   return {
     text: [...all, `${link.label}: ${link.url}`, SITE_NAME].join('\n\n'),
     html:
+      `<p><img src="${SITE_URL}/logo.png" alt="${SITE_NAME}" width="80" height="80"></p>` +
       all.map((line) => `<p>${escapeHtml(line)}</p>`).join('') +
       `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>` +
       `<p>${SITE_NAME}</p>`

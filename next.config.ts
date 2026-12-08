@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // The dev server prints Server Function arguments, passwords included
+  logging: { serverFunctions: false },
   experimental: {
     // Image uploads go through Server Actions; Vercel caps requests at 4.5 MB
     serverActions: { bodySizeLimit: '4mb' }

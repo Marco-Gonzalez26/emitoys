@@ -22,6 +22,8 @@ export async function sendMail(message: {
 
   await transport.sendMail({
     from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    // Where answers go when the sending address has no mailbox
+    replyTo: process.env.SMTP_REPLY_TO || undefined,
     ...message
   })
 }
