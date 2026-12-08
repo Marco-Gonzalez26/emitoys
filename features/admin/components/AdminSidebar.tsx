@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Package, Tag, LogOut, Home, Settings, MessageSquareQuote, ShoppingCart, Medal } from 'lucide-react'
+import { LayoutDashboard, Package, Tag, LogOut, Home, Settings, MessageSquareQuote, ShoppingCart, Medal, FileSpreadsheet } from 'lucide-react'
 import {
   Sidebar,
   SidebarHeader,
@@ -53,6 +53,11 @@ const NAV_ITEMS = [
     label: 'Testimonios',
     href: '/admin/dashboard/testimonios',
     icon: MessageSquareQuote
+  },
+  {
+    label: 'Importar',
+    href: '/admin/dashboard/importar',
+    icon: FileSpreadsheet
   },
   {
     label: 'Configuración',
