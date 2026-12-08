@@ -13,7 +13,14 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
-import { Button } from '@/shared/components/ui/button'
+import {
+  column,
+  formColumns,
+  FormActions,
+  FormError,
+  PageHeader,
+  Panel
+} from '@/shared/components/admin/AdminUI'
 import { TrashIcon } from 'lucide-react'
 
 interface TestimonialFormProps {
@@ -75,114 +82,97 @@ export function TestimonialForm({ testimonial }: TestimonialFormProps) {
   }
 
   return (
-    <div className='max-w-lg w-full'>
-      <div className='mb-8'>
-        <h1 className='text-2xl font-extrabold tracking-tight text-(--text-primary)'>
-          {testimonial ? 'Editar testimonio' : 'Nuevo testimonio'}
-        </h1>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title={testimonial ? 'Editar testimonio' : 'Nuevo testimonio'}
+        back={{ href: '/admin/dashboard/testimonios', label: 'Testimonios' }}
+      />
 
-      <form onSubmit={handleSubmit} className='flex flex-col gap-5'>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='nombre_cliente'>Nombre del cliente</Label>
-          <Input
-            id='nombre_cliente'
-            value={nombreCliente}
-            onChange={(e) => setNombreCliente(e.target.value)}
-            required
-            placeholder='Juan Pérez'
-          />
-        </div>
+      <form onSubmit={handleSubmit} className={formColumns}>
+        <Panel title='Opinión'>
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='nombre_cliente'>Nombre del cliente</Label>
+            <Input
+              id='nombre_cliente'
+              value={nombreCliente}
+              onChange={(e) => setNombreCliente(e.target.value)}
+              required
+              placeholder='Juan Pérez'
+            />
+          </div>
 
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='comentario'>Comentario</Label>
-          <Textarea
-            id='comentario'
-            value={comentario}
-            onChange={(e) => setComentario(e.target.value)}
-            required
-            rows={4}
-            placeholder='El Tarmac Works de la NSX quedó espectacular, envío rapidísimo...'
-          />
-        </div>
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='comentario'>Comentario</Label>
+            <Textarea
+              id='comentario'
+              value={comentario}
+              onChange={(e) => setComentario(e.target.value)}
+              required
+              rows={4}
+              placeholder='El Tarmac Works de la NSX quedó espectacular, envío rapidísimo...'
+            />
+          </div>
 
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='estrellas'>Estrellas</Label>
-          <select
-            id='estrellas'
-            value={estrellas}
-            onChange={(e) => setEstrellas(Number(e.target.value))}
-            className='w-full rounded-lg border border-border bg-(--surface) px-3 py-2 text-sm text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--brand) cursor-pointer'>
-            {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>
-                {'★'.repeat(n)}
-                {'☆'.repeat(5 - n)}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div className='flex flex-col gap-2'>
+            <Label htmlFor='estrellas'>Estrellas</Label>
+            <select
+              id='estrellas'
+              value={estrellas}
+              onChange={(e) => setEstrellas(Number(e.target.value))}
+              className='w-full rounded-lg border border-border bg-(--surface) px-3 py-2 text-sm text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--brand) cursor-pointer'>
+              {[5, 4, 3, 2, 1].map((n) => (
+                <option key={n} value={n}>
+                  {'★'.repeat(n)}
+                  {'☆'.repeat(5 - n)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </Panel>
 
-        <div className='flex flex-col gap-2'>
-          <Label>Foto del cliente</Label>
-          {fotoUrl ? (
-            <div className='relative group'>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={fotoUrl}
-                alt='Foto del cliente'
-                className='w-full h-32 object-cover rounded-xl border border-border bg-(--surface)'
-              />
-              <button
-                type='button'
-                onClick={() => setFotoUrl('')}
-                className='absolute top-2 right-2 w-7 h-7 rounded-full bg-red-500 text-white text-xs flex items-center justify-center transition-opacity cursor-pointer border-none'>
-                <TrashIcon className='w-4 h-4' />
-              </button>
+        <div className={column}>
+          <Panel title='Foto y visibilidad'>
+            <div className='flex flex-col gap-2'>
+              <Label>Foto del cliente</Label>
+              {fotoUrl ? (
+                <div className='relative group'>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={fotoUrl}
+                    alt='Foto del cliente'
+                    className='w-full h-32 object-cover rounded-xl border border-border bg-(--surface)'
+                  />
+                  <button
+                    type='button'
+                    onClick={() => setFotoUrl('')}
+                    className='absolute top-2 right-2 w-7 h-7 rounded-full bg-red-500 text-white text-xs flex items-center justify-center transition-opacity cursor-pointer border-none'>
+                    <TrashIcon className='w-4 h-4' />
+                  </button>
+                </div>
+              ) : (
+                <TestimonialImageUploader onUpload={setFotoUrl} disabled={loading} />
+              )}
             </div>
-          ) : (
-            <TestimonialImageUploader onUpload={setFotoUrl} disabled={loading} />
-          )}
-        </div>
 
-        <label className='flex items-center gap-3 cursor-pointer'>
-          <input
-            type='checkbox'
-            checked={activo}
-            onChange={(e) => setActivo(e.target.checked)}
-            className='w-4 h-4 accent-(--brand) cursor-pointer'
+            <label className='flex items-center gap-3 cursor-pointer'>
+              <input
+                type='checkbox'
+                checked={activo}
+                onChange={(e) => setActivo(e.target.checked)}
+                className='w-4 h-4 accent-(--brand) cursor-pointer'
+              />
+              <span className='text-sm font-semibold text-(--text-primary)'>
+                Visible en la página
+              </span>
+            </label>
+          </Panel>
+
+          <FormError>{error}</FormError>
+          <FormActions
+            loading={loading}
+            onCancel={() => router.push('/admin/dashboard/testimonios')}
+            onDelete={testimonial ? () => setShowDeleteConfirm(true) : undefined}
           />
-          <span className='text-sm font-semibold text-(--text-primary)'>
-            Visible en la página
-          </span>
-        </label>
-
-        {error && (
-          <p className='text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-4 py-2'>
-            {error}
-          </p>
-        )}
-
-        <div className='flex gap-3 pt-2'>
-          {testimonial && (
-            <Button
-              type='button'
-              variant='destructive'
-              onClick={() => setShowDeleteConfirm(true)}
-              disabled={loading}>
-              Eliminar
-            </Button>
-          )}
-          <div className='flex-1' />
-          <Button
-            type='button'
-            variant='outline'
-            onClick={() => router.push('/admin/dashboard/testimonios')}
-            disabled={loading}>
-            Cancelar
-          </Button>
-          <Button type='submit' disabled={loading}>
-            {loading ? 'Guardando...' : 'Guardar'}
-          </Button>
         </div>
       </form>
       <ConfirmDialog

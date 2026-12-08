@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Panel } from '@/shared/components/admin/AdminUI'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
@@ -33,12 +34,11 @@ export function TiersForm({ tiers }: { tiers: Tier[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className='flex max-w-2xl flex-col gap-6'>
+    <form onSubmit={handleSubmit} className='flex flex-col gap-6'>
+      <div className='grid items-start gap-4 lg:grid-cols-3'>
       {form.map((tier) => (
-        <fieldset
-          key={tier.codigo}
-          className='m-0 flex flex-col gap-3 border-0 border-b border-(--border) p-0 pb-6'>
-          <div className='grid gap-3 sm:grid-cols-2'>
+        <Panel key={tier.codigo} title={tier.nombre || 'Nivel'}>
+          <div className='flex flex-col gap-3'>
             <div className='flex flex-col gap-2'>
               <Label htmlFor={`nombre-${tier.codigo}`}>Nombre del nivel</Label>
               <Input
@@ -71,8 +71,9 @@ export function TiersForm({ tiers }: { tiers: Tier[] }) {
               onChange={(e) => change(tier.codigo, { beneficios: e.target.value })}
             />
           </div>
-        </fieldset>
+        </Panel>
       ))}
+      </div>
 
       {error && (
         <p role='alert' className='m-0 text-sm font-semibold text-(--alert-ink)'>

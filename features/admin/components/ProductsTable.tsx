@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import type { Brand, ProductWithBrand } from '@/shared/types'
 import { getAdminProducts, deleteProduct } from '../actions/products'
-import { Button } from '@/shared/components/ui/button'
+import { PageHeader, Panel, tablePanel } from '@/shared/components/admin/AdminUI'
+import { Input } from '@/shared/components/ui/input'
 import {
   Table,
   TableBody,
@@ -22,7 +23,6 @@ import {
 } from '@/shared/components/ui/select'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { ErrorDialog } from '@/shared/components/ErrorDialog'
-import { Plus } from 'lucide-react'
 
 const ESTADO_BADGES: Record<string, string> = {
   disponible: 'nerv-tag nerv-tag--info',
@@ -33,6 +33,7 @@ const ESTADO_BADGES: Record<string, string> = {
 export function ProductsTable({ brands }: { brands: Brand[] }) {
   const [products, setProducts] = useState<ProductWithBrand[]>([])
   const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
   const [filterBrand, setFilterBrand] = useState('all')
   const [filterEstado, setFilterEstado] = useState('all')
   const [deleteTarget, setDeleteTarget] = useState<ProductWithBrand | null>(null)
@@ -51,6 +52,7 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
   }, [])
 
   const filtered = products.filter((p) => {
+    if (!p.nombre.toLowerCase().includes(search.trim().toLowerCase())) return false
     if (filterBrand !== 'all' && p.marca_id !== filterBrand) return false
     if (filterEstado !== 'all' && p.estado !== filterEstado) return false
     return true
@@ -70,21 +72,26 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
   }
 
   return (
-    <div>
-      <div className='flex items-center justify-between mb-6'>
-        <h1 className='text-2xl font-extrabold tracking-tight text-[var(--text-primary)]'>
-          Productos
-        </h1>
-        <Button asChild className='bg-(--brand) text-(--brand-on) hover:bg-(--brand-hover)'>
-          <Link href='/admin/dashboard/productos/nuevo'>
-            Nuevo producto <Plus className='w-4 h-4 ml-1' />
-          </Link>
-        </Button>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader title='Productos' description='Catálogo, precios y stock.'>
+        <Link
+          href='/admin/dashboard/productos/nuevo'
+          className='nerv-btn nerv-btn--brand nerv-btn--sm'>
+          Nuevo producto
+        </Link>
+      </PageHeader>
 
-      <div className='flex gap-3 mb-6'>
+      <div className='flex flex-wrap items-center gap-3'>
+        <Input
+          type='search'
+          aria-label='Buscar productos'
+          placeholder='Buscar por nombre'
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className='w-full sm:w-64'
+        />
         <Select value={filterBrand} onValueChange={setFilterBrand}>
-          <SelectTrigger className='w-[200px]'>
+          <SelectTrigger aria-label='Marca' className='w-48'>
             <SelectValue placeholder='Todas las marcas' />
           </SelectTrigger>
           <SelectContent>
@@ -98,7 +105,7 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
         </Select>
 
         <Select value={filterEstado} onValueChange={setFilterEstado}>
-          <SelectTrigger className='w-[200px]'>
+          <SelectTrigger aria-label='Estado' className='w-48'>
             <SelectValue placeholder='Todos los estados' />
           </SelectTrigger>
           <SelectContent>
@@ -108,6 +115,9 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
             <SelectItem value='agotado'>Agotado</SelectItem>
           </SelectContent>
         </Select>
+        <span className='ml-auto text-sm text-(--text-secondary)'>
+          {filtered.length} de {products.length}
+        </span>
       </div>
 
       {loading ? (
@@ -117,12 +127,10 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
       ) : filtered.length === 0 ? (
         <div className='text-center py-16 text-[var(--text-secondary)]'>
           No hay productos
-          {filterBrand !== 'all' || filterEstado !== 'all'
-            ? ' con esos filtros'
-            : ' registrados'}
+          {products.length > 0 ? ' con esos filtros' : ' registrados'}
         </div>
       ) : (
-        <div className='bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden'>
+        <Panel bodyClassName={tablePanel}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -144,10 +152,10 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
                         <img
                           src={product.imagenes[0].url}
                           alt={product.nombre}
-                          className='w-10 h-10 rounded-lg object-cover border border-[var(--border)]'
+                          className='w-10 h-10 object-cover border border-[var(--border)]'
                         />
                       ) : (
-                        <div className='w-10 h-10 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] text-xs'>
+                        <div className='w-10 h-10 bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] text-xs'>
                           IMG
                         </div>
                       )}
@@ -191,25 +199,24 @@ export function ProductsTable({ brands }: { brands: Brand[] }) {
                   </TableCell>
                   <TableCell className='text-right'>
                     <div className='flex items-center justify-end gap-2'>
-                      <Button variant='outline' size='sm' asChild>
-                        <Link
-                          href={`/admin/dashboard/productos/${product.id}/editar`}>
-                          Editar
-                        </Link>
-                      </Button>
-                      <Button
-                        variant='destructive'
-                        size='sm'
-                        onClick={() => setDeleteTarget(product)}>
+                      <Link
+                        href={`/admin/dashboard/productos/${product.id}/editar`}
+                        className='nerv-btn nerv-btn--sm'>
+                        Editar
+                      </Link>
+                      <button
+                        type='button'
+                        onClick={() => setDeleteTarget(product)}
+                        className='cursor-pointer border-none bg-transparent p-1 text-xs font-semibold text-(--alert-ink) underline'>
                         Eliminar
-                      </Button>
+                      </button>
                     </div>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       )}
 
       <ConfirmDialog

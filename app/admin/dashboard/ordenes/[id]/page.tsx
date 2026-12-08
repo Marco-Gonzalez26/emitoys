@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { column, Panel } from '@/shared/components/admin/AdminUI'
 import { countCustomerOrders, getTiers } from '@/features/tiers/actions/tiers'
 import { tierFor } from '@/shared/lib/tiers'
 import { getOrder } from '@/features/orders/actions/orders'
@@ -23,36 +25,51 @@ export default async function AdminOrderPage({
     : null
 
   return (
-    <div className='flex max-w-3xl flex-col gap-6'>
-      <StatusActions orderId={order.id} estado={order.estado} />
-      <OrderDetail order={order} />
-      <div className='flex flex-wrap items-center gap-3'>
-        <DownloadReceiptButton token={order.token_publico} />
-        <ShareReceiptButton
-          token={order.token_publico}
-          numero={order.numero}
-          telefono={order.comprador_telefono}
-        />
-        {order.comprador_correo && <ResendReceiptButton orderId={order.id} />}
-      </div>
-      <PaymentForm order={order} />
-      <div className='text-sm text-(--text-primary)'>
-        <p className='m-0 font-semibold'>{order.comprador_nombre}</p>
-        <p className='m-0 text-(--text-secondary)'>
-          {[order.comprador_correo, order.comprador_telefono]
-            .filter(Boolean)
-            .join(' · ') || 'Sin datos de contacto'}
-        </p>
-        <p className='m-0 text-(--text-secondary)'>
-          {order.cliente_id ? 'Tiene cuenta en la web' : 'Sin cuenta'}
-        </p>
-        {tier && (
-          <p className='mt-2 mb-0'>
-            <span className='nerv-tag nerv-tag--alert'>{tier.nombre}</span>{' '}
-            {tier.beneficios}
-          </p>
-        )}
-        {order.notas && <p className='mt-2 mb-0'>{order.notas}</p>}
+    <div className='flex flex-col gap-6'>
+      <Link
+        href='/admin/dashboard/ordenes'
+        className='w-max text-xs font-semibold text-(--text-secondary) no-underline hover:text-(--text-primary)'>
+        ← Órdenes
+      </Link>
+
+      <div className='grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]'>
+        <OrderDetail order={order} />
+
+        <div className={column}>
+          <Panel title='Acciones' bodyClassName='gap-3'>
+            <StatusActions orderId={order.id} estado={order.estado} />
+            <div className='flex flex-wrap items-center gap-3'>
+              <DownloadReceiptButton token={order.token_publico} />
+              <ShareReceiptButton
+                token={order.token_publico}
+                numero={order.numero}
+                telefono={order.comprador_telefono}
+              />
+              {order.comprador_correo && <ResendReceiptButton orderId={order.id} />}
+            </div>
+          </Panel>
+
+          <Panel title='Comprador' bodyClassName='gap-1'>
+            <p className='m-0 font-semibold'>{order.comprador_nombre}</p>
+            <p className='m-0 text-(--text-secondary)'>
+              {[order.comprador_correo, order.comprador_telefono]
+                .filter(Boolean)
+                .join(' · ') || 'Sin datos de contacto'}
+            </p>
+            <p className='m-0 text-(--text-secondary)'>
+              {order.cliente_id ? 'Tiene cuenta en la web' : 'Sin cuenta'}
+            </p>
+            {tier && (
+              <p className='mt-2 mb-0'>
+                <span className='nerv-tag nerv-tag--alert'>{tier.nombre}</span>{' '}
+                {tier.beneficios}
+              </p>
+            )}
+            {order.notas && <p className='mt-2 mb-0'>{order.notas}</p>}
+          </Panel>
+
+          <PaymentForm order={order} />
+        </div>
       </div>
     </div>
   )

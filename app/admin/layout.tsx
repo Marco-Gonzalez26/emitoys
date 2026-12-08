@@ -39,7 +39,7 @@ export default async function AdminLayout({
             <SidebarTrigger className='text-[var(--text-secondary)] hover:text-[var(--text-primary)]' />
           </header>
           <main className='flex-1 p-4 md:p-8 bg-[var(--bg)]'>
-            {children}
+            <div className='mx-auto w-full max-w-6xl'>{children}</div>
           </main>
         </SidebarInset>
       </SidebarProvider>

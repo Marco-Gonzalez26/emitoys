@@ -23,7 +23,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import type { Brand } from '@/shared/types'
 import { deleteBrand, updateBrandsOrder } from '../../brand/actions/brands'
-import { Button } from '@/shared/components/ui/button'
+import { PageHeader, Panel } from '@/shared/components/admin/AdminUI'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { ErrorDialog } from '@/shared/components/ErrorDialog'
 
@@ -55,7 +55,7 @@ function SortableRow({
       style={style}
       {...attributes}
       {...listeners}
-      className='flex items-center gap-4 px-4 py-3 bg-(--surface) border border-border rounded-xl mb-2 cursor-grab active:cursor-grabbing'>
+      className='flex cursor-grab items-center gap-4 border-b border-(--border) px-4 py-3 last:border-b-0 hover:bg-(--surface-2) active:cursor-grabbing'>
       {/* Handle */}
       <div
         style={{ touchAction: 'none' }}
@@ -92,14 +92,17 @@ function SortableRow({
 
       {/* Acciones */}
       <div className='flex items-center gap-2 ml-auto'>
-        <Button variant='outline' size='sm' asChild>
-          <Link href={`/admin/dashboard/marcas/${brand.id}/editar`}>
-            Editar
-          </Link>
-        </Button>
-        <Button variant='destructive' size='sm' onClick={() => onDelete(brand)}>
+        <Link
+          href={`/admin/dashboard/marcas/${brand.id}/editar`}
+          className='nerv-btn nerv-btn--sm'>
+          Editar
+        </Link>
+        <button
+          type='button'
+          onClick={() => onDelete(brand)}
+          className='cursor-pointer border-none bg-transparent p-1 text-xs font-semibold text-(--alert-ink) underline'>
           Eliminar
-        </Button>
+        </button>
       </div>
     </div>
   )
@@ -153,23 +156,16 @@ export function BrandsTable({ initialBrands }: BrandsTableProps) {
   }
 
    return (
-    <div>
-      {/* Header */}
-      <div className='flex items-center justify-between mb-6'>
-        <div className='flex items-center gap-3'>
-          <h1 className='text-2xl font-extrabold tracking-tight text-(--text-primary)'>
-            Marcas
-          </h1>
-          {saving && (
-            <span className='text-xs text-(--text-secondary) animate-pulse'>
-              Guardando orden...
-            </span>
-          )}
-        </div>
-        <Button asChild>
-          <Link href='/admin/dashboard/marcas/nueva'>+ Nueva marca</Link>
-        </Button>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title='Marcas'
+        description={saving ? 'Guardando orden...' : 'Arrastra una fila para cambiar el orden en la tienda.'}>
+        <Link
+          href='/admin/dashboard/marcas/nueva'
+          className='nerv-btn nerv-btn--brand nerv-btn--sm'>
+          Nueva marca
+        </Link>
+      </PageHeader>
 
       {/* Lista sorteable */}
       {brands.length === 0 ? (
@@ -177,6 +173,7 @@ export function BrandsTable({ initialBrands }: BrandsTableProps) {
           No hay marcas registradas
         </div>
       ) : (
+        <Panel bodyClassName='gap-0 p-0'>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -193,6 +190,7 @@ export function BrandsTable({ initialBrands }: BrandsTableProps) {
             ))}
           </SortableContext>
         </DndContext>
+        </Panel>
       )}
 
       <ConfirmDialog

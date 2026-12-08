@@ -4,6 +4,7 @@ import {
 } from '@/features/orders/actions/orders'
 import { getCurrentUser } from '@/features/auth/actions/auth'
 import { getTiers } from '@/features/tiers/actions/tiers'
+import { PageHeader } from '@/shared/components/admin/AdminUI'
 import { OrderForm } from '@/features/orders/components/OrderForm'
 
 export default async function NewOrderPage() {
@@ -16,9 +17,11 @@ export default async function NewOrderPage() {
 
   return (
     <div className='flex flex-col gap-6'>
-      <h1 className='m-0 text-2xl font-extrabold tracking-tight text-(--text-primary)'>
-        Registrar orden
-      </h1>
+      <PageHeader
+        title='Registrar orden'
+        description='Anota una venta cerrada por WhatsApp.'
+        back={{ href: '/admin/dashboard/ordenes', label: 'Órdenes' }}
+      />
       <OrderForm products={products} customers={customers} tiers={tiers}
         seller={user?.nombre ?? ''}
       />

@@ -18,7 +18,7 @@ export function PaymentFields({
   const set = (patch: Partial<Payment>) => onChange({ ...value, ...patch })
 
   return (
-    <div className='grid gap-4 sm:grid-cols-2'>
+    <div className='grid grid-cols-2 gap-4'>
       <div className='flex flex-col gap-2'>
         <Label htmlFor='vendedor'>Vendedor</Label>
         <Input
